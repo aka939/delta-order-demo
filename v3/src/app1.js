@@ -4,7 +4,8 @@
 (function(){
 'use strict';
 var APP_NAME='洲行接单台';
-var ui={entry:'user',loginMode:'pwd',tab:{},stack:[],q:{},f:{},draft:{},composing:false,focus:null};
+var VER='v3.1';
+var ui={entry:'user',loginMode:'pwd',tab:{},stack:[],q:{},f:{},draft:{},composing:false,focus:null,bp:''};
 var me=null;
 var TABS={
   user:[['hall','🎯','大厅'],['orders','📋','我的订单'],['msg','💬','消息'],['team','👥','组队'],['other','🧩','其他'],['me','👤','我的']],
@@ -28,6 +29,8 @@ function money2(x){ return '¥'+(Math.round((+x||0)*100)/100).toFixed(2); }
 function hash(s){ var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return Math.abs(h); }
 function localInput(t){ var d=new Date(t); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes()); }
 function role(){ return me ? (Api.isStaff(me)?'staff':'user') : null; }
+function bp(){ var w=window.innerWidth; return w>=1024?'desk':w>=768?'pad':'phone'; }
+function isWide(){ return bp()!=='phone'; }
 function can(p){ return Api.can(me,p); }
 function D(){ return Store.db; }
 
@@ -111,7 +114,7 @@ function run(r,msg){
   if(msg) toast(msg); render(); return true;
 }
 /* ---------------- 导航 ---------------- */
-function tabsFor(){ var r=role(); return TABS[r].filter(function(t){ return !t[3]||can(t[3]); }); }
+function tabsFor(){ var r=role(); return TABS[r].filter(function(t){ if(t[3]&&!can(t[3])) return false; if(isWide()&&r==="staff"&&t[0]==="more") return false; return true; }); }
 function curTab(){ var r=role(), ts=tabsFor(); if(!ui.tab[r]||!ts.some(function(t){return t[0]===ui.tab[r];})) ui.tab[r]=ts[0][0]; return ui.tab[r]; }
 function go(page,id){ ui.stack.push({page:page,id:id}); render(); window.scrollTo(0,0); }
 function back(){ ui.stack.pop(); render(); }

@@ -22,7 +22,27 @@ function orderCard(o,opt){
     (o.parentId?'<span class="badge b-acc">续单</span>':'')+(o.extras&&o.extras.length?'<span class="badge b-amb">补追缴</span>':'')+'<span class="pr">'+money(o.price+Api.extrasSum(o))+'</span></div>'+
     '<div class="tt">'+esc(o.target)+'</div><div class="m"><span>玩家ID '+esc(o.uid)+'</span><span>'+who+'</span><span>'+ago(o.created)+'</span>'+(['doing','review'].indexOf(o.status)>=0?'<span>进度 '+o.progress+'%</span>':'')+'</div>'+foot+'</div>';
 }
-function orderList(a,emptyTxt){ return a.length?a.map(function(o){return orderCard(o);}).join(''):empty('📭',emptyTxt||'暂无订单'); }
+function orderList(a,emptyTxt,opt){
+  opt=opt||{};
+  if(!a.length) return empty('📭',emptyTxt||'暂无订单');
+  if(!isWide()) return a.map(function(o){return orderCard(o,opt);}).join('');
+  return orderTable(a,opt);
+}
+function orderTable(a,opt){
+  opt=opt||{}; var side=opt.side;
+  var whoH=side==='post'?'接单人':side==='take'?'发单人':'发单 / 接单';
+  return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>订单号</th><th>类型</th><th>需求</th><th>玩家ID</th><th>'+whoH+'</th><th style="text-align:right">金额</th><th>状态</th><th>时间</th></tr></thead><tbody>'+
+    a.map(function(o){
+      var who=side==='post'?(o.hunterId?esc(Api.name(o.hunterId)):'等待接单'):side==='take'?esc(Api.name(o.bossId)):esc(Api.name(o.bossId))+(o.hunterId?' → '+esc(Api.name(o.hunterId)):'');
+      return '<tr data-act="go" data-page="order" data-id="'+o.id+'"><td class="mono">'+o.no+'</td><td>'+esc(o.type)+(o.parentId?' <span class="badge b-acc">续单</span>':'')+(o.extras&&o.extras.length?' <span class="badge b-amb">补</span>':'')+'</td><td class="ell-td" title="'+esc(o.target)+'">'+esc(o.target)+'</td><td>'+esc(o.uid)+'</td><td>'+who+'</td><td class="num">'+money(o.price+Api.extrasSum(o))+'</td><td>'+badge(o.status)+'</td><td class="mut nowrap">'+ago(o.created)+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+}
+function userTable(list){
+  return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>用户</th><th>手机</th><th>认证</th><th style="text-align:right">余额</th><th style="text-align:right">保证金</th><th>发单 / 接单</th><th>状态</th></tr></thead><tbody>'+
+    list.map(function(u){ var st=Api.users.stats(u), rs=Api.realState(u);
+      return '<tr data-act="go" data-page="user" data-id="'+u.id+'"><td><div class="row nw">'+av(u,28)+'<span class="b">'+esc(u.name)+'</span></div></td><td class="mono">'+u.phone+'</td><td>'+realTag(u)+'</td><td class="num">'+money(u.balance)+'</td><td class="num">'+money(u.deposit)+'</td><td>'+st.postN+' / '+st.takeN+'</td><td>'+(u.status==='banned'?'<span class="badge b-red">封禁</span>':u.online?'<span class="badge b-green">接单中</span>':'<span class="badge b-gray">休息</span>')+(rs==='pending'?' <span class="badge b-amb">实人待审</span>':'')+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+}
 function userLi(u,sub){
   var r=me&&!Api.isStaff(me)?Api.relations.of(me.id,u.id):null;
   return '<div class="li" data-act="go" data-page="user" data-id="'+u.id+'">'+av(u,42)+'<div class="mid"><div class="t">'+esc(u.name)+' <span class="tag">'+LEVELS[u.level]+'</span> '+relTag(r)+(u.status==='banned'?' <span class="badge b-red">封禁</span>':'')+
@@ -48,8 +68,8 @@ var DEMO={
 function loginView(){
   var isCode=ui.loginMode==='code', st=ui.entry==='staff';
   return '<div class="login">'+persistBanner()+
-    '<div class="brand"><div class="lg">洲</div><div><b>'+APP_NAME+'</b><small>发单 · 接单 · 组队 一个账号搞定（演示 v3）</small></div></div>'+
-    '<div class="entries"><button class="'+(!st?'on':'')+'" data-act="entry" data-v="user"><b>👤 用户登录</b><small>同一账号可发单也可接单</small></button><button class="'+(st?'on':'')+'" data-act="entry" data-v="staff"><b>🛡️ 管理端</b><small>超级管理员 / 客服</small></button></div>'+
+    '<div class="brand"><div class="lg">洲</div><div><b>'+APP_NAME+'</b><small>发单 · 接单 · 组队 一个账号搞定（演示 '+VER+')</small></div></div>'+
+    '<div class="login-side"><div class="entries"><button class="'+(!st?'on':'')+'" data-act="entry" data-v="user"><b>👤 用户登录</b><small>同一账号可发单也可接单</small></button><button class="'+(st?'on':'')+'" data-act="entry" data-v="staff"><b>🛡️ 管理端</b><small>超级管理员 / 客服</small></button></div>'+
     '<div class="card"><div class="seg"><button class="'+(!isCode?'on':'')+'" data-act="loginmode" data-v="pwd">密码登录</button><button class="'+(isCode?'on':'')+'" data-act="loginmode" data-v="code">验证码登录</button></div>'+
       '<form data-form="login" autocomplete="off"><div class="field"><label class="fl">手机号</label><input class="inp" name="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号" value="'+esc(ui.loginPhone||'')+'"></div>'+
       (isCode?'<div class="field"><label class="fl">验证码</label><div class="codebox"><input class="inp" name="secret" inputmode="numeric" maxlength="6" placeholder="6 位验证码"><button type="button" class="btn" data-act="sendcode">获取验证码</button></div></div>':
@@ -58,8 +78,8 @@ function loginView(){
       (st?'<div class="xs mut" style="margin-top:10px">超级管理员拥有全部权限；客服只能看到被授权的菜单和操作。</div>':'<div class="row" style="margin-top:10px"><span class="xs mut mid">还没有账号？</span><a href="#" data-act="register" class="sm">注册新账号</a></div>')+'</div>'+
     '<h2>演示账号 <span class="xs mut" style="font-weight:400">密码均为 123456，点一下直接登录</span></h2>'+
     '<div class="menu">'+DEMO[ui.entry].map(function(a){ return '<div class="li" data-act="quick" data-phone="'+a[0]+'"><span class="av" style="width:36px;height:36px;font-size:15px;background:hsl('+hash(a[0])%360+',45%,60%)">'+esc(a[1].slice(-2,-1)==='·'?a[1].slice(-1):a[1].slice(0,1))+'</span><div class="mid"><div class="t">'+esc(a[1])+'</div><div class="s">'+a[0]+' · '+esc(a[2])+'</div></div><span class="btn s">登录</span></div>'; }).join('')+'</div>'+
-    '<div class="note">这是纯前端演示：所有数据都是虚构示例，只保存在本机浏览器；验证码、充值、实人认证、合同、提现均为模拟。</div>'+
-    '<div class="foot">演示原型 · 不收集任何真实信息 · <a href="#" data-act="reset">重置演示数据</a></div></div>';
+    '</div><div class="note">这是纯前端演示：所有数据都是虚构示例，只保存在本机浏览器；验证码、充值、实人认证、合同、提现均为模拟。</div>'+
+    '<div class="foot">演示原型 · 不收集任何真实信息 · <a href="#" data-act="reset">重置演示数据</a> · '+VER+'</div></div>';
 }
 function registerSheet(){
   sheet({title:'注册新账号',ok:'注册并登录',html:
@@ -81,15 +101,39 @@ function render(){
   var r=role(), top=ui.stack[ui.stack.length-1], t=curTab(), html='', title;
   if(top&&PAGES[top.page]){ html=PAGES[top.page](top.id); title=PAGE_TITLE[top.page]||''; if(top.page==='user'&&r==='staff') title='用户详情'; }
   else { ui.stack=[]; html=VIEWS[r][t](); title=TAB_TITLE[t]; }
-  var unread=Api.notices.unread(me);
+  ui.bp=bp();
+  var unread=Api.notices.unread(me), hasAct=html.indexOf('class="actbar"')>=0;
   var head='<div class="top"><div class="in">'+(top?'<button class="ib" data-act="back" aria-label="返回">‹</button>':av(me,34))+'<h1>'+esc(title)+'</h1>'+
     (r==='staff'?'<span class="rolepill">'+(Api.isSuper(me)?'超级管理员':'客服')+'</span><button class="ib" data-act="go" data-page="notices" aria-label="消息">🔔'+(unread?'<i>'+unread+'</i>':'')+'</button>':
       '<span class="rolepill">'+(me.online?'接单中':'休息中')+'</span>')+'</div></div>';
   var tabs='<div class="tabs"><div class="in">'+tabsFor().map(function(x){ var n=tabBadge(x[0]); return '<button class="'+(x[0]===t&&!top?'on':'')+'" data-act="tab" data-tab="'+x[0]+'"><span class="e">'+x[1]+'</span>'+x[2]+(n?'<i class="dot">'+n+'</i>':'')+'</button>'; }).join('')+'</div></div>';
-  body.className='has-shell'+(html.indexOf('class="actbar"')>=0?' has-act':'');
-  app.innerHTML=head+html+(html.indexOf('class="actbar"')>=0?'':tabs);
+  body.className='has-shell bp-'+ui.bp+(hasAct?' has-act':'')+(r==='staff'?' is-staff':' is-user');
+  app.innerHTML=sideNavHtml(r,t,top)+'<div class="workspace">'+head+'<div class="page">'+html+'</div></div>'+(hasAct?'':tabs);
   afterRender();
   if(r==='user'){ var p=Api.notices.pop(me); if(p) toast('📣 '+p.txt,'pop'); }
+}
+function staffMoreItems(){
+  var s=Api.stats();
+  return [['after','⚖️','售后与取消申请',s.after+s.cancelReq,can('aftersale.handle')||can('order.cancel')],['settle','💸','结算中心',s.toSettle,can('settle.handle')],
+    ['withdraws','🏧','提现审核',s.withdraws,can('finance.withdraw')],['deposits','🛡️','保证金审核',s.deposits,can('finance.deposit')],['rel','🔗','用户关系',0,can('relation.edit')],
+    ['staffOrder','📝','代客录单',0,can('order.create')],['content','📢','公告与活动',0,can('content.notice')],['settings','⚙️','系统设置',0,can('settings.edit')],
+    ['oplog','📜','操作日志',0,can('log.view')],['staffs','🧑‍💼','客服账号与权限',0,can('staff.manage')],['notices','🔔','消息通知',Api.notices.unread(me),true]].filter(function(x){return x[4];});
+}
+function sideNavHtml(r,t,top){
+  var page=top&&top.page, items=tabsFor().map(function(x){
+    var on=!page&&x[0]===t, n=tabBadge(x[0]);
+    return '<button class="nav-item'+(on?' on':'')+'" data-act="tab" data-tab="'+x[0]+'"><span class="e">'+x[1]+'</span>'+x[2]+(n?'<i class="dot">'+n+'</i>':'')+'</button>';
+  }).join('');
+  var extra='';
+  if(r==='staff'){
+    extra='<div class="nav-lab">管理</div>'+staffMoreItems().map(function(x){
+      return '<button class="nav-item'+(page===x[0]?' on':'')+'" data-act="go" data-page="'+x[0]+'"><span class="e">'+x[1]+'</span>'+x[2]+(x[3]?'<i class="dot">'+x[3]+'</i>':'')+'</button>';
+    }).join('');
+  }
+  return '<aside class="nav-side"><div class="nav-brand"><div class="lg">洲</div><div><b>'+APP_NAME+'</b><small>'+VER+(r==='staff'?' · 管理端':'')+'</small></div></div><div class="nav-scroll">'+items+extra+'</div>'+
+    '<div class="nav-foot"><div class="who">'+av(me,32)+'<div class="mid"><div class="b ell sm">'+esc(me.name)+'</div><div class="xs mut">'+(r==='staff'?(Api.isSuper(me)?'超级管理员':'客服'):(me.online?'接单中':'休息中'))+'</div></div></div>'+
+    (r==='user'?'<button class="btn p blk" style="margin-top:8px" data-act="go" data-page="newOrder">＋ 发布订单</button>':'')+
+    '<button class="btn ghost blk" style="margin-top:6px" data-act="logout">退出登录</button></div></aside>';
 }
 function tabBadge(t){
   if(role()==='user'){
