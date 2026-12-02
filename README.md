@@ -1,9 +1,16 @@
-# 三角洲接单台 Demo
+# 三角洲行动 · 派单接单一体化平台（演示 Demo）
 
-纯前端演示页（无后端，示例数据存在浏览器本地）。请用手机浏览器打开 https 链接，不要直接打开 HTML 附件。
+纯前端演示原型，所有数据均为虚构示例，只保存在打开者自己浏览器的 localStorage（不可用时退回内存）。
 
-- 演示页：https://htmlpreview.github.io/?https://raw.githubusercontent.com/aka939/delta-order-demo/04a093325f5f5941657371702dd75be5a163d31b/index.html
-- 备用（Cloudflare；第一次请点页面上的 Open the page）：https://raw.githack.com/aka939/delta-order-demo/04a093325f5f5941657371702dd75be5a163d31b/index.html
-- 仓库：https://github.com/aka939/delta-order-demo
+| 版本 | 文件 | 手机打开（推荐） |
+|---|---|---|
+| v2（当前） | `index.html` | https://htmlpreview.github.io/?https://raw.githubusercontent.com/aka939/delta-order-demo/main/index.html |
+| v1（旧版） | `v1/index.html` | https://htmlpreview.github.io/?https://raw.githubusercontent.com/aka939/delta-order-demo/main/v1/index.html |
 
-若要启用官方地址 `https://aka939.github.io/delta-order-demo/`：在仓库 Settings → Pages 将 Source 设为 GitHub Actions，再在 Actions 里手动运行 “Deploy GitHub Pages”。
+## v2 演示账号（密码均为 123456，登录页可一键登录）
+- 管理端：超级管理员 13800000001；客服 13800000002 / 13800000003（权限受限）
+- 打手：13900000001 ~ 13900000008（…06 待审核，…07 已封禁）
+- 老板：13700000001 ~ 13700000005
+
+## 源码
+`v2/src/` 为拆分源码（style.css、store.js 数据层/API、app1~6.js 界面与交互），`v2/build.py` 打包成单文件 `index.html`。
