@@ -61,7 +61,7 @@ VIEWS.user.hall=function(){
     '<div class="card"><div class="row nw"><div class="mid"><div class="b">接单状态：'+(me.online?'<span class="green">接单中</span>':'<span class="mut">休息中</span>')+'</div><div class="xs mut">在手 '+Api.activeCount(me.id)+'/'+s.maxc+' · 费率档 '+tier.cur.name+'（平台服务费 '+tier.cur.rate+'%）</div></div>'+sw('online',me.online)+'</div></div>'+
     (mineAssigned.length?'<h2>指定给我的 <span class="badge b-amb">'+mineAssigned.length+'</span></h2>'+mineAssigned.map(function(o){return orderCard(o,{side:'take'});}).join(''):'')+
     '<h2>可抢订单 <span class="tag">'+list.length+'</span></h2>'+chips('htype',[['all','全部']].concat(s.types.map(function(t){return [t.name,t.name];})),'all')+
-    (list.length?list.map(function(o){return orderCard(o,{grab:1,side:'take'});}).join(''):empty('🎯','暂时没有可抢的订单'));
+    (list.length?'<div class="card-grid">'+list.map(function(o){return orderCard(o,{grab:1,side:'take'});}).join('')+'</div>':empty('🎯','暂时没有可抢的订单'));
 };
 VIEWS.user.orders=function(){
   var side=fv('oside','post'), g=fv('og','all'), all=Api.orders.mine(me,side);
@@ -72,7 +72,7 @@ VIEWS.user.orders=function(){
     search('oq','搜索玩家ID / 订单号','<button class="btn" data-act="ofilter" style="height:38px;flex:none">筛选'+((fv('otype','all')!=='all'||fv('osort','new')!=='new')?' ·':'')+'</button>')+
     '<div class="row nw" style="margin:-2px 2px 10px"><span class="sm mid">接取播报 <span class="xs mut">有人接取我的订单时顶部提醒</span></span>'+sw('broadcast',me.broadcast)+'</div>'+
     '<div class="ow"><div class="side">'+GROUPS.map(function(x){ var n=base.filter(function(o){return Api.orders.inGroup(o,x[0]);}).length; return '<button class="'+(x[0]===g?'on':'')+'" data-act="chip" data-k="og" data-v="'+x[0]+'">'+x[1]+'<em>'+n+'</em></button>'; }).join('')+'</div>'+
-    '<div class="list">'+(list.length?list.map(function(o){return orderCard(o,{side:side});}).join(''):empty('📭',side==='post'?'暂无派单记录':'暂无接单记录',side==='post'?'<button class="btn p s" style="margin-top:10px" data-act="go" data-page="newOrder">去发单</button>':'<button class="btn s" style="margin-top:10px" data-act="tab" data-tab="hall">去大厅接单</button>'))+'</div></div>'+
+    '<div class="list">'+(list.length?orderList(list,null,{side:side}):empty('📭',side==='post'?'暂无派单记录':'暂无接单记录',side==='post'?'<button class="btn p s" style="margin-top:10px" data-act="go" data-page="newOrder">去发单</button>':'<button class="btn s" style="margin-top:10px" data-act="tab" data-tab="hall">去大厅接单</button>'))+'</div></div>'+
     '<button class="fab" data-act="go" data-page="newOrder" aria-label="发单">＋<small>发单</small></button>';
 };
 VIEWS.user.msg=function(){
@@ -100,7 +100,7 @@ VIEWS.user.team=function(){
   return '<div class="row nw" style="margin:14px 0 10px"><b style="font-size:16px" class="mid">拼单大厅</b><button class="btn s ghost" data-act="team-refresh">↻ 刷新</button><button class="btn s p" data-act="team-new">＋ 发布拼单</button></div>'+
     '<div class="banner blue"><b>自动作废规则</b><br>· 发布满 '+s.teamTTL+' 小时无人申请，自动作废<br>· 首位用户申请后改为 '+s.teamAfterApply+' 小时倒计时，发布人未点「拼单成功」则自动作废<br>· 发布和申请双方保证金均需达到 '+money(s.depositMin)+'（你当前 '+money(me.deposit)+'）</div>'+
     seg('ttab',[['open','正在拼单'],['mine','我的发布'],['applied','我的申请']],'open')+
-    (list.length?list.map(teamCard).join(''):empty('👥',tab==='open'?'暂无正在进行的拼单':tab==='mine'?'你还没有发布过拼单':'你还没有申请过拼单'));
+    (list.length?'<div class="card-grid">'+list.map(teamCard).join('')+'</div>':empty('👥',tab==='open'?'暂无正在进行的拼单':tab==='mine'?'你还没有发布过拼单':'你还没有申请过拼单'));
 };
 VIEWS.user.other=function(){
   var F=[['find','🔍','找接单人','看资料后指定下单'],['rels','🔗','我的关系','专属 / 收藏 / 黑名单'],['wallet','💳','钱包','余额与账单'],['deposit','🛡️','保证金','缴纳与转回'],['rate','📈','我的费率','阶梯与进度'],['act','🎁','活动中心','奖励、榜单、进度'],
@@ -116,9 +116,9 @@ VIEWS.user.me=function(){
     '<button class="ib" data-act="go" data-page="profile" aria-label="编辑">✏️</button><button class="ib" data-act="tab" data-tab="msg" aria-label="通知">🔔</button><button class="ib" data-act="go" data-page="settings2" aria-label="设置">⚙️</button></div>'+
     '<div class="row" style="margin-top:10px;gap:6px"><span class="badge '+(me.phoneBound?'b-green':'b-red')+'">手机号 '+(me.phoneBound?'已绑定':'未绑定')+'</span><span class="badge '+(rs==='ok'?'b-green':rs==='pending'?'b-amb':'b-red')+'">实人 '+({ok:'已认证',pending:'审核中',expired:'已逾期',none:'未认证'}[rs])+'</span><span class="badge '+(me.contract==='signed'?'b-green':'b-gray')+'">接单合同 '+(me.contract==='signed'?'已签':'未签')+'</span><span class="badge b-acc">'+Api.tierOf(me).cur.name+'</span></div></div>'+
     (ad?'<div class="ad" data-act="go" data-page="act"><b>🎉 '+esc(ad.title)+'</b><p>'+esc(ad.desc)+'</p></div>':'')+
-    (todo.length?'<h2>待处理 <span class="badge b-amb">'+todo.length+'</span></h2><div class="pend">'+todo.map(function(x){return '<div class="li" data-act="todo" data-v="'+x[0]+'"><div class="mid"><div class="t">'+esc(x[1])+'</div><div class="s">'+esc(x[2])+'</div></div><span class="btn s">去处理</span></div>';}).join('')+'</div>':'<div class="banner green" style="margin-top:10px">✅ 认证、合同、保证金均已完成，可以正常接单。</div>')+
+    '<div class="desk-split"><div>'+(todo.length?'<h2>待处理 <span class="badge b-amb">'+todo.length+'</span></h2><div class="pend">'+todo.map(function(x){return '<div class="li" data-act="todo" data-v="'+x[0]+'"><div class="mid"><div class="t">'+esc(x[1])+'</div><div class="s">'+esc(x[2])+'</div></div><span class="btn s">去处理</span></div>';}).join('')+'</div>':'<div class="banner green" style="margin-top:10px">✅ 认证、合同、保证金均已完成，可以正常接单。</div>')+
     '<h2>常用操作</h2><div class="card"><div class="grid4">'+[['wallet','💳','钱包',money(me.balance)],['deposit','🛡️','保证金',money2(me.deposit)],['rate','📈','我的费率',Api.tierOf(me).cur.rate+'%'],['contact','☎️','联系客服','']].map(function(x){return '<button data-act="'+(x[0]==='contact'?'contact':'go')+'" data-page="'+x[0]+'"><div class="ic">'+x[1]+'</div>'+x[2]+(x[3]?'<div class="xs mut">'+x[3]+'</div>':'')+'</button>';}).join('')+'</div></div>'+
-    '<h2>订单概览</h2><div class="card"><div class="stats"><div class="stat"><div class="n">'+money(st.postAmt)+'</div><div class="l">派单总量（'+st.postN+' 单）</div></div><div class="stat"><div class="n">'+money(st.takeAmt)+'</div><div class="l">接单总量（'+st.takeN+' 单）</div></div></div>'+
+    '</div><div><h2>订单概览</h2><div class="card"><div class="stats"><div class="stat"><div class="n">'+money(st.postAmt)+'</div><div class="l">派单总量（'+st.postN+' 单）</div></div><div class="stat"><div class="n">'+money(st.takeAmt)+'</div><div class="l">接单总量（'+st.takeN+' 单）</div></div></div>'+
       '<div class="stats c3" style="margin-top:8px">'+[['派单完成',st.postDone,'post','done'],['派单中',st.posting,'post','doing'],['接单完成',st.takeDone,'take','done'],['接单中',st.taking,'take','doing'],['售后中',st.after,'post','aftersale'],['好评 / 差评',st.good+' / '+st.bad,'take','all']].map(function(x){return '<div class="stat" data-act="jump" data-side="'+x[2]+'" data-g="'+x[3]+'" style="cursor:pointer"><div class="n">'+x[1]+'</div><div class="l">'+x[0]+'</div></div>';}).join('')+'</div></div>'+
     '<h2>我的保证金</h2><div class="card"><div class="row nw"><div class="mid"><div class="xs mut">保证金余额</div><div style="font-size:22px;font-weight:700">'+money2(me.deposit)+'</div><div class="xs mut">接单 / 拼单门槛 '+money(s.depositMin)+'</div></div><button class="btn s p" data-act="dep-pay">缴纳保证金</button><button class="btn s" data-act="dep-back">转回余额</button></div></div>'+
     '<h2>资料与认证材料</h2><div class="card"><h3>段位 / 战绩截图</h3>'+gallery(me.rankFiles,{up:'rank',upText:'上传段位',del:true})+'<h3 style="margin-top:12px">实人 / 资质材料 '+realTag(me)+'</h3>'+gallery(me.certFiles,{up:'cert',upText:'上传材料',del:true})+'</div>'+
@@ -127,7 +127,7 @@ VIEWS.user.me=function(){
       '<div class="li"><div class="ic">🔕</div><div class="mid"><div class="t">免打扰</div><div class="s">开启后屏蔽顶部订单消息通知</div></div>'+sw('dnd',me.dnd)+'</div>'+
       tool('contract','📝','合同签署',me.contract==='signed'?'接单合同已签署':'签署后恢复接单')+tool('contract-post','📄','发单合同','当前有效发单 '+Api.postedCount(me)+' 单，前 '+s.freePost+' 单免签')+
       tool('about','ℹ️','关于','')+tool('clear','🧹','清理缓存','')+tool('logout','🚪','退出登录','')+'</div>'+
-    '<div class="foot">'+APP_NAME+' · 演示 v3</div>';
+    '</div></div><div class="foot">'+APP_NAME+' · 演示 '+VER+'</div>';
 };
 function tool(k,ic,t,s){ var act={contact:'contact',about:'about',clear:'clear-cache',logout:'logout'}[k];
   var attr=act?'data-act="'+act+'"':(k==='contract-post'?'data-act="go" data-page="contract" data-id="post"':'data-act="go" data-page="'+k+'"');

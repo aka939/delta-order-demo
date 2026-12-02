@@ -231,7 +231,7 @@ document.addEventListener('change',safe(onChange));
 document.addEventListener('submit',safe(onSubmit));
 document.addEventListener('compositionstart',function(e){ if(e.target.getAttribute&&e.target.getAttribute('data-q')) ui.composing=true; });
 document.addEventListener('compositionend',function(e){ var q=e.target.getAttribute&&e.target.getAttribute('data-q'); if(q){ ui.composing=false; ui.q[q]=e.target.value; ui.focus={k:q,pos:e.target.value.length}; render(); } });
-window.addEventListener('resize',function(){ afterRender(); });
+window.addEventListener('resize',function(){ if(me&&ui.bp&&ui.bp!==bp()) render(); else afterRender(); });
 /* 拼单倒计时 */
 setInterval(function(){ var els=$$('[data-cd]'); if(!els.length) return; var expired=false; els.forEach(function(x){ var ms=+x.getAttribute('data-cd')-Date.now(); if(ms<=0) expired=true; x.textContent=hms(ms); }); if(expired&&!$('#modal .sheet')){ Api.teams.sweep(); render(); } },1000);
 window.__demo={Store:Store,Api:Api,ui:ui,render:render};

@@ -22,14 +22,14 @@ VIEWS.staff.users=function(){
     if(f==='online'&&!(u.online&&u.status==='active')) return false; if(f==='real'&&u.real.status!=='pending') return false; if(f==='gate'&&!Api.takeGate(u).length) return false; if(f==='banned'&&u.status!=='banned') return false;
     return match('uq',[u.name,u.phone,u.id]); });
   return '<div style="height:12px"></div>'+search('uq','搜索昵称 / 手机号 / ID')+chips('uf',[['all','全部'],['online','接单中'],['real','实人待审'],['gate','接单未达标'],['banned','已封禁']],'all')+
-    (list.length?list.map(function(u){ var st=Api.users.stats(u); return userLi(u,'发单 '+st.postN+' · 接单 '+st.takeN+' · 余额 '+money(u.balance)+' · 保证金 '+money(u.deposit)+(u.real.status==='pending'?' · 实人待审':'')); }).join(''):empty('👥','没有找到用户'));
+    (list.length?(isWide()?userTable(list):list.map(function(u){ var st=Api.users.stats(u); return userLi(u,'发单 '+st.postN+' · 接单 '+st.takeN+' · 余额 '+money(u.balance)+' · 保证金 '+money(u.deposit)+(u.real.status==='pending'?' · 实人待审':'')); }).join('')):empty('👥','没有找到用户'));
 };
 VIEWS.staff.teams=function(){
   Api.teams.sweep(); var f=fv('tf','open'), list=D().teams.filter(function(x){return f==='all'||x.status===f;}).sort(function(a,b){return b.created-a.created;});
   return '<div style="height:12px"></div>'+chips('tf',[['open','拼单中'],['success','成功'],['expired','已作废'],['closed','已关闭'],['all','全部']],'open')+
-    (list.length?list.map(function(x){ var dl=Api.teams.deadline(x); return '<div class="card tm"><div class="row nw"><span class="xs mut mid">'+x.no+' · 发布人 '+esc(Api.name(x.by))+'</span><span class="badge '+(x.status==='open'?'b-blue':x.status==='success'?'b-green':'b-gray')+'">'+{open:'拼单中',success:'拼单成功',expired:'已作废',closed:'已关闭'}[x.status]+'</span></div><div class="b" style="margin-top:6px">'+esc(x.title)+'</div><div class="sm mut">'+esc(x.desc)+'</div>'+
+    (list.length?'<div class="card-grid">'+list.map(function(x){ var dl=Api.teams.deadline(x); return '<div class="card tm"><div class="row nw"><span class="xs mut mid">'+x.no+' · 发布人 '+esc(Api.name(x.by))+'</span><span class="badge '+(x.status==='open'?'b-blue':x.status==='success'?'b-green':'b-gray')+'">'+{open:'拼单中',success:'拼单成功',expired:'已作废',closed:'已关闭'}[x.status]+'</span></div><div class="b" style="margin-top:6px">'+esc(x.title)+'</div><div class="sm mut">'+esc(x.desc)+'</div>'+
       '<div class="xs mut" style="margin-top:6px">申请人：'+(x.apps.length?x.apps.map(function(p){return esc(Api.name(p.uid));}).join('、'):'无')+(x.status==='open'?' · 作废倒计时 <span class="cd" data-cd="'+dl+'">'+hms(dl-Date.now())+'</span>':'')+'</div>'+
-      (x.status==='open'?'<div class="btns"><button class="btn s d" data-act="team-close" data-id="'+x.id+'">关闭拼单</button></div>':'')+'</div>'; }).join(''):empty('🤝','暂无拼单'));
+      (x.status==='open'?'<div class="btns"><button class="btn s d" data-act="team-close" data-id="'+x.id+'">关闭拼单</button></div>':'')+'</div>'; }).join('')+'</div>':empty('🤝','暂无拼单'));
 };
 VIEWS.staff.more=function(){
   var s=Api.stats();
