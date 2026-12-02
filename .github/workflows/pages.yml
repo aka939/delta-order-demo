@@ -1,7 +1,7 @@
+# 先在仓库 Settings → Pages 将 Source 设为 GitHub Actions，再手动运行此工作流。
+# 未开启 Pages 时自动 push 会失败，因此改为仅支持手动触发。
 name: Deploy GitHub Pages
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
