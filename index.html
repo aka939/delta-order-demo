@@ -10,12 +10,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>三角洲接单台 · 派单接单一体化 Demo</title>
 <style>
-:root{--bg:#0e1311;--bg2:#141b17;--card:#1a231e;--card2:#212c26;--line:#2b3830;--tx:#e8efe9;--mut:#8fa196;--acc:#b6f24a;--acc2:#7fd01f;--amb:#ffb020;--red:#ff6b5e;--blue:#5db7ff;--pur:#b794ff;--teal:#43e0c0;--r:14px;--head-h:58px}
+:root{--bg:#0e1311;--bg2:#141b17;--card:#1a231e;--card2:#212c26;--line:#2b3830;--tx:#e8efe9;--mut:#8fa196;--acc:#b6f24a;--acc2:#7fd01f;--amb:#ffb020;--red:#ff6b5e;--blue:#5db7ff;--pur:#b794ff;--teal:#43e0c0;--r:14px;--head-h:64px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;max-width:100%;overflow-x:hidden}
 html{height:-webkit-fill-available}
 body{background:radial-gradient(1200px 500px at 10% -10%,#1d2a1f 0,transparent 60%),var(--bg);min-height:100vh;min-height:100dvh;min-height:-webkit-fill-available;padding-top:calc(var(--head-h) + env(safe-area-inset-top,0px));padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
-button,input,select,textarea{font:inherit;color:inherit;font-size:16px;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit;max-width:100%}
+input,select,textarea,.hsel{font-size:16px}
 .wrap{max-width:1040px;margin:0 auto;padding:0 14px}
 header{position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(14,19,17,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
 .hrow{display:flex;align-items:center;gap:10px;padding:10px 0;flex-wrap:wrap}
@@ -24,7 +25,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(14,19,17,.
 .logo small{color:var(--mut);font-weight:500;font-size:11px;border:1px solid var(--line);border-radius:20px;padding:1px 7px}
 .sp{flex:1}
 .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
-.seg button{border:0;background:transparent;padding:8px 12px;border-radius:9px;color:var(--mut);cursor:pointer;font-weight:600;min-height:40px;font-size:14px}
+.seg button{border:0;background:transparent;padding:7px 11px;border-radius:9px;color:var(--mut);cursor:pointer;font-weight:600;min-height:36px;font-size:14px;white-space:nowrap;flex:none}
 .seg button.on{background:var(--acc);color:#10200a}
 select,input[type=text],input[type=number],input[type=datetime-local],textarea{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;outline:none}
 select:focus,input:focus,textarea:focus{border-color:var(--acc2)}
@@ -107,7 +108,7 @@ th{color:var(--mut);font-weight:600;font-size:12px}
 .sw{position:relative;width:44px;height:24px;background:#333;border-radius:20px;cursor:pointer;border:0;flex:none}
 .sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#bbb;transition:.2s}
 .sw.on{background:var(--acc2)}.sw.on:after{left:23px;background:#fff}
-@media(max-width:560px){.hsel{min-width:0;flex:1;max-width:100%}.seg{flex:1;justify-content:space-between}.seg button{padding:8px 10px;flex:1}.grid{grid-template-columns:1fr}h2{font-size:16px}.hrow{gap:8px}.price{font-size:18px}table{font-size:12px}}
+@media(max-width:560px){.hsel{min-width:0;max-width:42vw;flex:0 1 auto}.seg{flex:none}.seg button{padding:7px 9px}.grid{grid-template-columns:1fr}h2{font-size:16px}.hrow{gap:8px;flex-wrap:nowrap}.price{font-size:18px}table{font-size:12px}.logo{font-size:15px;flex:none}}
 </style>
 </head>
 <body>
@@ -516,6 +517,10 @@ var TABS={
   cs:[['dash','📊','工作台'],['new','✍️','录单'],['orders','📦','订单'],['hunters','🧑‍🤝‍🧑','打手'],['rules','⚙️','规则']],
   boss:[['new','➕','下单'],['orders','📦','我的订单']]
 };
+function layoutChrome(){
+  var h=document.querySelector('header');
+  if(h) document.documentElement.style.setProperty('--head-h', h.offsetHeight+'px');
+}
 function render(){
   var seg=$('#roleSeg');
   seg.innerHTML=[['hunter','打手'],['cs','客服'],['boss','老板']].map(function(r){return '<button data-act="role" data-role="'+r[0]+'" class="'+(ui.role===r[0]?'on':'')+'">'+r[1]+'</button>';}).join('');
@@ -536,6 +541,7 @@ function render(){
   if(ui.modal==='reg'){
     m.innerHTML='<div class="mask"><div class="modal"><h2 style="margin-top:0">注册打手</h2><form class="f" data-form="reg" style="grid-template-columns:1fr"><div><label class="fl">昵称</label><input type="text" name="name" maxlength="12" placeholder="游戏里的称呼"></div><div><label class="fl">擅长（可多选）</label><div class="chips">'+TYPES.map(function(t){return '<label><input type="checkbox" name="tag" value="'+t+'"><span>'+t+'</span></label>';}).join('')+'</div></div><div><label class="fl">自评等级（客服可调整）</label><select name="level"><option value="1">普通</option><option value="2">进阶</option><option value="3">高难</option></select></div><div class="note">真实业务里这里还需要：手机号验证、实名认证、段位截图、保证金/协议等。</div><div class="row"><button type="submit" class="btn p" style="flex:1">提交注册</button><button type="button" class="btn" data-act="closeModal">取消</button></div></form></div></div>';
   }else m.innerHTML='';
+  layoutChrome();
 }
 
 /* ========== 事件 ========== */
@@ -640,7 +646,7 @@ document.addEventListener('submit',function(e){
 
 /* 暴露给自动化测试 */
 window.__demo={get db(){return db;},ui:ui,render:render,dispatch:dispatch,get persistOk(){return persistOk;}};
-try{load();render();}
+try{load();render();layoutChrome();window.addEventListener('resize',layoutChrome);}
 catch(err){
   var a=document.getElementById('app');
   if(a) a.innerHTML='<div class="banner">页面加载出错，请刷新重试。'+(err&&err.message?('（'+String(err.message)+'）'):'')+'</div>';
