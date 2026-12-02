@@ -1,16 +1,18 @@
-# 三角洲行动 · 派单接单一体化平台（演示 Demo）
+# 洲行接单台（《三角洲行动》派单接单一体化 · 演示 Demo）
 
-纯前端演示原型，所有数据均为虚构示例，只保存在打开者自己浏览器的 localStorage（不可用时退回内存）。
+纯前端原型，所有数据均为虚构示例，只保存在打开者自己浏览器的 localStorage（不可用时退回内存）。
 
-| 版本 | 文件 | 手机打开（推荐） |
+| 版本 | 文件 | 说明 |
 |---|---|---|
-| v2（当前） | `index.html` | https://htmlpreview.github.io/?https://raw.githubusercontent.com/aka939/delta-order-demo/main/index.html |
-| v1（旧版） | `v1/index.html` | https://htmlpreview.github.io/?https://raw.githubusercontent.com/aka939/delta-order-demo/main/v1/index.html |
+| **v3（当前）** | `index.html` | 统一账号（同一用户可发单也可接单）、6 Tab、拼单大厅、个人中心门槛、超管给客服按权限点授权；浅色简约风 |
+| v2 | `v2/index.html` | 三角色（管理/打手/老板）分开的版本 |
+| v1 | `v1/index.html` | 最早的简易版 |
 
-## v2 演示账号（密码均为 123456，登录页可一键登录）
-- 管理端：超级管理员 13800000001；客服 13800000002 / 13800000003（权限受限）
-- 打手：13900000001 ~ 13900000008（…06 待审核，…07 已封禁）
-- 老板：13700000001 ~ 13700000005
+手机打开：`https://htmlpreview.github.io/?https://raw.githubusercontent.com/aka939/delta-order-demo/main/index.html`
+
+## v3 演示账号（密码均为 123456）
+- 用户：张三 13700000001（全部认证，发单/接单都有数据）、李四 …02、王五 …03（实人逾期、未签合同、无保证金）、Mochi …04、老K …05、新人小王 …06（实人待审）、黑桃 …07（已封禁）、柚子 …08
+- 管理端：超级管理员 13800000001；客服·小美 13800000002（默认 5 项权限）；客服·阿杰 13800000003（2 项权限）
 
 ## 源码
-`v2/src/` 为拆分源码（style.css、store.js 数据层/API、app1~6.js 界面与交互），`v2/build.py` 打包成单文件 `index.html`。
+`v3/src/`：style.css、store.js（数据层 / Api）、app1~6.js（界面与交互）；`python3 v3/build.py` 打包成单文件。
