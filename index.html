@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>洲行接单台 · 演示 v3</title>
+<title>洲行接单台 · 演示 v3.1</title>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--line:#e8eaee;--line2:#f0f1f4;--tx:#1d2129;--mut:#6b7280;--dim:#9aa1ad;--acc:#3d5afe;--acc2:#eef1ff;--green:#16a34a;--green2:#e9f7ee;--amb:#d97706;--amb2:#fff5e6;--red:#e5484d;--red2:#fdeeee;--blue:#2563eb;--blue2:#eaf1ff;--gray2:#f1f2f4;--r:14px;--head-h:56px;--tab-h:58px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -155,6 +155,152 @@ textarea.inp{height:auto;padding:10px 12px;resize:vertical}
 .codebox{display:flex;gap:8px}.codebox .btn{flex:none;width:112px}
 .foot{text-align:center;font-size:12px;color:var(--dim);margin-top:18px}
 a{color:var(--acc)}
+
+/* ========== 通用交互与触控 ========== */
+.inp,.search .inp{font-size:16px} /* 避免 iOS 聚焦放大 */
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{background:#f6f7f9}
+  .btn.p:hover{background:#2f4cf0;border-color:#2f4cf0}
+  .btn.d:hover,.btn.dd:hover{filter:brightness(.96)}
+  .btn.ghost:hover{background:#e8eaee}
+  .li:hover,.oc:hover,.feat button:hover,.todo button:hover,.stat[data-act]:hover,.ad:hover{border-color:#d4daf0;background:#fafbff}
+  .menu .li:hover{background:#f7f8fc}
+  .chip:hover{border-color:#c5cad8}
+  .entries button:hover{border-color:var(--acc)}
+  .tbl tbody tr:hover{background:#f5f7ff}
+  .nav-item:hover{background:rgba(61,90,254,.08);color:var(--tx)}
+  .side button:hover{background:#f5f7ff}
+  .ib:hover{background:#f5f7ff}
+}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid var(--line2);border-radius:var(--r);margin-bottom:10px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fafbfc}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl .num{font-weight:700;white-space:nowrap;text-align:right}
+.tbl .mono{font-variant-numeric:tabular-nums;font-size:12px;color:var(--mut);white-space:nowrap}
+.tbl .nowrap{white-space:nowrap}
+.tbl .ell-td{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-grid{display:grid;gap:8px}
+.desk-split{display:grid;gap:0}
+.nav-side{display:none}
+body.has-shell{padding-left:max(0px, env(safe-area-inset-left));padding-right:max(0px, env(safe-area-inset-right))}
+
+/* ========== 平板 / 电脑：侧栏布局（≥768） ========== */
+@media (min-width:768px){
+  :root{--nav-w:200px;--page-max:100%;--head-h:56px}
+  #app{max-width:none;margin:0;padding:0}
+  body.has-shell{padding:0 0 0 var(--nav-w)}
+  body.has-shell.has-act{padding-bottom:0}
+  .nav-side{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:var(--nav-w);z-index:30;background:#fff;border-right:1px solid var(--line);padding:12px 10px 16px}
+  .nav-brand{display:flex;align-items:center;gap:8px;padding:6px 8px 14px;flex:none}
+  .nav-brand .lg{width:32px;height:32px;border-radius:9px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:none}
+  .nav-brand b{display:block;font-size:14px;line-height:1.2}.nav-brand small{color:var(--mut);font-size:11px}
+  .nav-scroll{flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;padding:0 0 8px}
+  .nav-lab{font-size:11px;color:var(--dim);padding:10px 10px 4px;letter-spacing:.04em}
+  .nav-item{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:left;padding:8px 10px;border-radius:10px;color:var(--mut);font-size:13.5px;position:relative;margin-bottom:2px}
+  .nav-item .e{width:20px;text-align:center;flex:none;font-size:16px;filter:grayscale(.3)}
+  .nav-item.on{background:var(--acc2);color:var(--acc);font-weight:600}
+  .nav-item.on .e{filter:none}
+  .nav-item i.dot{position:absolute;right:8px;top:50%;transform:translateY(-50%);min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font:600 10px/17px sans-serif;font-style:normal;text-align:center;padding:0 4px}
+  .nav-foot{flex:none;border-top:1px solid var(--line2);padding-top:10px;margin-top:6px}
+  .nav-foot .who{display:flex;align-items:center;gap:8px;padding:4px 6px}
+  .tabs{display:none !important}
+  .top{left:var(--nav-w)}
+  .top .in{max-width:var(--page-max);margin:0 auto;height:56px;padding:0 28px}
+  .workspace{min-height:100vh;padding-top:var(--head-h)}
+  .page{max-width:var(--page-max);margin:0 auto;padding:16px 28px 48px}
+  .fab{right:28px;bottom:28px;box-shadow:0 8px 20px rgba(61,90,254,.28)}
+  .fab small{color:var(--tx)}
+  body.has-act .page{padding-bottom:88px}
+  .actbar{left:var(--nav-w)}
+  .actbar .in{max-width:var(--page-max);padding:0;margin:0 auto}
+  /* 订单状态：宽屏改为横向筛选 */
+  .ow{flex-direction:column;gap:8px}
+  .side{width:100%;display:flex;flex-wrap:wrap;position:static;padding:6px;gap:4px;border-radius:12px}
+  .side button{width:auto;padding:7px 12px;border-radius:8px;font-size:13px}
+  .side button em{display:inline;margin-left:4px}
+  .side button.on:before{display:none}
+  .side button.on{background:var(--acc);color:#fff}
+  .side button.on em{color:rgba(255,255,255,.8)}
+  .card-grid{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .stats.c3{grid-template-columns:repeat(3,1fr)}
+  .feat{grid-template-columns:repeat(3,1fr)}
+  .todo{grid-template-columns:repeat(4,1fr)}
+  .perm{grid-template-columns:repeat(3,1fr)}
+  .mask{align-items:center;padding:24px}
+  .sheet{border-radius:16px;max-width:480px;max-height:86vh;padding:16px 20px 20px;width:min(480px,100%)}
+  .sheet .grab{display:none}
+  .login{max-width:920px;display:grid;grid-template-columns:1fr 1.15fr;gap:8px 40px;background:#fff;border:1px solid var(--line2);border-radius:20px;padding:36px 40px;margin:0;align-items:start}
+  .login .brand{grid-column:1;grid-row:1;margin:0;flex-direction:column;align-items:flex-start}
+  .login .brand .lg{width:56px;height:56px;font-size:26px;border-radius:16px}
+  .login .brand b{font-size:26px;margin-top:8px}
+  .login .login-side{grid-column:2;grid-row:1 / span 8}
+  .login .foot{grid-column:1/-1;margin-top:8px}
+  body:not(.has-shell) #app{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 24px;max-width:none}
+  .grid2.wide3{grid-template-columns:1fr 1fr 1fr}
+  form[data-form=user],form[data-form=staff],form[data-form=settings]{max-width:760px}
+  .modes{grid-template-columns:1fr 1fr 1fr}
+  #toast{top:20px;left:var(--nav-w)}
+  body:not(.has-shell) #toast{left:0}
+}
+@media (min-width:1024px){
+  :root{--nav-w:220px;--page-max:1120px}
+  .desk-split{grid-template-columns:1.1fr .9fr;gap:16px;align-items:start}
+  .desk-split>div{min-width:0}
+  .card-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .page>.card:first-child,.page>[style*="height:12px"]+*{margin-top:0}
+  .todo{grid-template-columns:repeat(6,1fr)}
+  .feat{grid-template-columns:repeat(4,1fr)}
+  .gal{grid-template-columns:repeat(4,1fr)}
+  .sheet{max-width:520px;width:min(520px,100%)}
+  .perm{grid-template-columns:repeat(3,1fr)}
+  .chart{height:140px}
+}
+@media (min-width:1440px){
+  :root{--page-max:1240px;--nav-w:232px}
+}
+/* 平板：侧栏略窄，表格可横滑，避免互盖 */
+@media (min-width:768px) and (max-width:1023px){
+  :root{--nav-w:188px}
+  .top .in,.page,.actbar .in{padding-left:18px;padding-right:18px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .feat{grid-template-columns:repeat(2,1fr)}
+  .todo{grid-template-columns:repeat(3,1fr)}
+  .modes{grid-template-columns:1fr}
+  .perm{grid-template-columns:1fr 1fr}
+  .login{grid-template-columns:1fr;max-width:560px;padding:28px}
+  .login .brand,.login .login-side,.login .foot{grid-column:auto;grid-row:auto}
+   .tbl .ell-td{max-width:120px}
+  .tbl{min-width:0;font-size:12px}
+  .tbl th,.tbl td{padding:8px 8px}
+}
+@media (max-width:767px){
+  .chip,.btn,.side button,.ib,.tabs button{min-height:auto}
+  .btn{min-height:40px}.ib{width:40px;height:40px}
+}
+
+@media (min-width:768px){
+  .fab{display:none}
+  .login > .banner{grid-column:1 / -1}
+  .login > .note{grid-column:1}
+}
+
+
+html,body{max-width:100%}
+.workspace,.page,.ow,.list,.desk-split,.desk-split>div,.card-grid{min-width:0;max-width:100%}
+.tbl-wrap{width:100%;max-width:100%;overflow-x:auto}
+.tbl{min-width:640px}
+
+
+@media (min-width:768px) and (max-height:860px){
+  .nav-item{padding:6px 10px;margin-bottom:1px;font-size:13px}
+  .nav-brand{padding-bottom:8px}
+  .nav-lab{padding-top:6px}
+}
+
 
 </style>
 </head>
@@ -767,7 +913,8 @@ var Api = (function(){
 (function(){
 'use strict';
 var APP_NAME='洲行接单台';
-var ui={entry:'user',loginMode:'pwd',tab:{},stack:[],q:{},f:{},draft:{},composing:false,focus:null};
+var VER='v3.1';
+var ui={entry:'user',loginMode:'pwd',tab:{},stack:[],q:{},f:{},draft:{},composing:false,focus:null,bp:''};
 var me=null;
 var TABS={
   user:[['hall','🎯','大厅'],['orders','📋','我的订单'],['msg','💬','消息'],['team','👥','组队'],['other','🧩','其他'],['me','👤','我的']],
@@ -791,6 +938,8 @@ function money2(x){ return '¥'+(Math.round((+x||0)*100)/100).toFixed(2); }
 function hash(s){ var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return Math.abs(h); }
 function localInput(t){ var d=new Date(t); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes()); }
 function role(){ return me ? (Api.isStaff(me)?'staff':'user') : null; }
+function bp(){ var w=window.innerWidth; return w>=1024?'desk':w>=768?'pad':'phone'; }
+function isWide(){ return bp()!=='phone'; }
 function can(p){ return Api.can(me,p); }
 function D(){ return Store.db; }
 
@@ -874,7 +1023,7 @@ function run(r,msg){
   if(msg) toast(msg); render(); return true;
 }
 /* ---------------- 导航 ---------------- */
-function tabsFor(){ var r=role(); return TABS[r].filter(function(t){ return !t[3]||can(t[3]); }); }
+function tabsFor(){ var r=role(); return TABS[r].filter(function(t){ if(t[3]&&!can(t[3])) return false; if(isWide()&&r==="staff"&&t[0]==="more") return false; return true; }); }
 function curTab(){ var r=role(), ts=tabsFor(); if(!ui.tab[r]||!ts.some(function(t){return t[0]===ui.tab[r];})) ui.tab[r]=ts[0][0]; return ui.tab[r]; }
 function go(page,id){ ui.stack.push({page:page,id:id}); render(); window.scrollTo(0,0); }
 function back(){ ui.stack.pop(); render(); }
@@ -903,7 +1052,27 @@ function orderCard(o,opt){
     (o.parentId?'<span class="badge b-acc">续单</span>':'')+(o.extras&&o.extras.length?'<span class="badge b-amb">补追缴</span>':'')+'<span class="pr">'+money(o.price+Api.extrasSum(o))+'</span></div>'+
     '<div class="tt">'+esc(o.target)+'</div><div class="m"><span>玩家ID '+esc(o.uid)+'</span><span>'+who+'</span><span>'+ago(o.created)+'</span>'+(['doing','review'].indexOf(o.status)>=0?'<span>进度 '+o.progress+'%</span>':'')+'</div>'+foot+'</div>';
 }
-function orderList(a,emptyTxt){ return a.length?a.map(function(o){return orderCard(o);}).join(''):empty('📭',emptyTxt||'暂无订单'); }
+function orderList(a,emptyTxt,opt){
+  opt=opt||{};
+  if(!a.length) return empty('📭',emptyTxt||'暂无订单');
+  if(!isWide()) return a.map(function(o){return orderCard(o,opt);}).join('');
+  return orderTable(a,opt);
+}
+function orderTable(a,opt){
+  opt=opt||{}; var side=opt.side;
+  var whoH=side==='post'?'接单人':side==='take'?'发单人':'发单 / 接单';
+  return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>订单号</th><th>类型</th><th>需求</th><th>玩家ID</th><th>'+whoH+'</th><th style="text-align:right">金额</th><th>状态</th><th>时间</th></tr></thead><tbody>'+
+    a.map(function(o){
+      var who=side==='post'?(o.hunterId?esc(Api.name(o.hunterId)):'等待接单'):side==='take'?esc(Api.name(o.bossId)):esc(Api.name(o.bossId))+(o.hunterId?' → '+esc(Api.name(o.hunterId)):'');
+      return '<tr data-act="go" data-page="order" data-id="'+o.id+'"><td class="mono">'+o.no+'</td><td>'+esc(o.type)+(o.parentId?' <span class="badge b-acc">续单</span>':'')+(o.extras&&o.extras.length?' <span class="badge b-amb">补</span>':'')+'</td><td class="ell-td" title="'+esc(o.target)+'">'+esc(o.target)+'</td><td>'+esc(o.uid)+'</td><td>'+who+'</td><td class="num">'+money(o.price+Api.extrasSum(o))+'</td><td>'+badge(o.status)+'</td><td class="mut nowrap">'+ago(o.created)+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+}
+function userTable(list){
+  return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>用户</th><th>手机</th><th>认证</th><th style="text-align:right">余额</th><th style="text-align:right">保证金</th><th>发单 / 接单</th><th>状态</th></tr></thead><tbody>'+
+    list.map(function(u){ var st=Api.users.stats(u), rs=Api.realState(u);
+      return '<tr data-act="go" data-page="user" data-id="'+u.id+'"><td><div class="row nw">'+av(u,28)+'<span class="b">'+esc(u.name)+'</span></div></td><td class="mono">'+u.phone+'</td><td>'+realTag(u)+'</td><td class="num">'+money(u.balance)+'</td><td class="num">'+money(u.deposit)+'</td><td>'+st.postN+' / '+st.takeN+'</td><td>'+(u.status==='banned'?'<span class="badge b-red">封禁</span>':u.online?'<span class="badge b-green">接单中</span>':'<span class="badge b-gray">休息</span>')+(rs==='pending'?' <span class="badge b-amb">实人待审</span>':'')+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+}
 function userLi(u,sub){
   var r=me&&!Api.isStaff(me)?Api.relations.of(me.id,u.id):null;
   return '<div class="li" data-act="go" data-page="user" data-id="'+u.id+'">'+av(u,42)+'<div class="mid"><div class="t">'+esc(u.name)+' <span class="tag">'+LEVELS[u.level]+'</span> '+relTag(r)+(u.status==='banned'?' <span class="badge b-red">封禁</span>':'')+
@@ -929,8 +1098,8 @@ var DEMO={
 function loginView(){
   var isCode=ui.loginMode==='code', st=ui.entry==='staff';
   return '<div class="login">'+persistBanner()+
-    '<div class="brand"><div class="lg">洲</div><div><b>'+APP_NAME+'</b><small>发单 · 接单 · 组队 一个账号搞定（演示 v3）</small></div></div>'+
-    '<div class="entries"><button class="'+(!st?'on':'')+'" data-act="entry" data-v="user"><b>👤 用户登录</b><small>同一账号可发单也可接单</small></button><button class="'+(st?'on':'')+'" data-act="entry" data-v="staff"><b>🛡️ 管理端</b><small>超级管理员 / 客服</small></button></div>'+
+    '<div class="brand"><div class="lg">洲</div><div><b>'+APP_NAME+'</b><small>发单 · 接单 · 组队 一个账号搞定（演示 '+VER+')</small></div></div>'+
+    '<div class="login-side"><div class="entries"><button class="'+(!st?'on':'')+'" data-act="entry" data-v="user"><b>👤 用户登录</b><small>同一账号可发单也可接单</small></button><button class="'+(st?'on':'')+'" data-act="entry" data-v="staff"><b>🛡️ 管理端</b><small>超级管理员 / 客服</small></button></div>'+
     '<div class="card"><div class="seg"><button class="'+(!isCode?'on':'')+'" data-act="loginmode" data-v="pwd">密码登录</button><button class="'+(isCode?'on':'')+'" data-act="loginmode" data-v="code">验证码登录</button></div>'+
       '<form data-form="login" autocomplete="off"><div class="field"><label class="fl">手机号</label><input class="inp" name="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号" value="'+esc(ui.loginPhone||'')+'"></div>'+
       (isCode?'<div class="field"><label class="fl">验证码</label><div class="codebox"><input class="inp" name="secret" inputmode="numeric" maxlength="6" placeholder="6 位验证码"><button type="button" class="btn" data-act="sendcode">获取验证码</button></div></div>':
@@ -939,8 +1108,8 @@ function loginView(){
       (st?'<div class="xs mut" style="margin-top:10px">超级管理员拥有全部权限；客服只能看到被授权的菜单和操作。</div>':'<div class="row" style="margin-top:10px"><span class="xs mut mid">还没有账号？</span><a href="#" data-act="register" class="sm">注册新账号</a></div>')+'</div>'+
     '<h2>演示账号 <span class="xs mut" style="font-weight:400">密码均为 123456，点一下直接登录</span></h2>'+
     '<div class="menu">'+DEMO[ui.entry].map(function(a){ return '<div class="li" data-act="quick" data-phone="'+a[0]+'"><span class="av" style="width:36px;height:36px;font-size:15px;background:hsl('+hash(a[0])%360+',45%,60%)">'+esc(a[1].slice(-2,-1)==='·'?a[1].slice(-1):a[1].slice(0,1))+'</span><div class="mid"><div class="t">'+esc(a[1])+'</div><div class="s">'+a[0]+' · '+esc(a[2])+'</div></div><span class="btn s">登录</span></div>'; }).join('')+'</div>'+
-    '<div class="note">这是纯前端演示：所有数据都是虚构示例，只保存在本机浏览器；验证码、充值、实人认证、合同、提现均为模拟。</div>'+
-    '<div class="foot">演示原型 · 不收集任何真实信息 · <a href="#" data-act="reset">重置演示数据</a></div></div>';
+    '</div><div class="note">这是纯前端演示：所有数据都是虚构示例，只保存在本机浏览器；验证码、充值、实人认证、合同、提现均为模拟。</div>'+
+    '<div class="foot">演示原型 · 不收集任何真实信息 · <a href="#" data-act="reset">重置演示数据</a> · '+VER+'</div></div>';
 }
 function registerSheet(){
   sheet({title:'注册新账号',ok:'注册并登录',html:
@@ -962,15 +1131,39 @@ function render(){
   var r=role(), top=ui.stack[ui.stack.length-1], t=curTab(), html='', title;
   if(top&&PAGES[top.page]){ html=PAGES[top.page](top.id); title=PAGE_TITLE[top.page]||''; if(top.page==='user'&&r==='staff') title='用户详情'; }
   else { ui.stack=[]; html=VIEWS[r][t](); title=TAB_TITLE[t]; }
-  var unread=Api.notices.unread(me);
+  ui.bp=bp();
+  var unread=Api.notices.unread(me), hasAct=html.indexOf('class="actbar"')>=0;
   var head='<div class="top"><div class="in">'+(top?'<button class="ib" data-act="back" aria-label="返回">‹</button>':av(me,34))+'<h1>'+esc(title)+'</h1>'+
     (r==='staff'?'<span class="rolepill">'+(Api.isSuper(me)?'超级管理员':'客服')+'</span><button class="ib" data-act="go" data-page="notices" aria-label="消息">🔔'+(unread?'<i>'+unread+'</i>':'')+'</button>':
       '<span class="rolepill">'+(me.online?'接单中':'休息中')+'</span>')+'</div></div>';
   var tabs='<div class="tabs"><div class="in">'+tabsFor().map(function(x){ var n=tabBadge(x[0]); return '<button class="'+(x[0]===t&&!top?'on':'')+'" data-act="tab" data-tab="'+x[0]+'"><span class="e">'+x[1]+'</span>'+x[2]+(n?'<i class="dot">'+n+'</i>':'')+'</button>'; }).join('')+'</div></div>';
-  body.className='has-shell'+(html.indexOf('class="actbar"')>=0?' has-act':'');
-  app.innerHTML=head+html+(html.indexOf('class="actbar"')>=0?'':tabs);
+  body.className='has-shell bp-'+ui.bp+(hasAct?' has-act':'')+(r==='staff'?' is-staff':' is-user');
+  app.innerHTML=sideNavHtml(r,t,top)+'<div class="workspace">'+head+'<div class="page">'+html+'</div></div>'+(hasAct?'':tabs);
   afterRender();
   if(r==='user'){ var p=Api.notices.pop(me); if(p) toast('📣 '+p.txt,'pop'); }
+}
+function staffMoreItems(){
+  var s=Api.stats();
+  return [['after','⚖️','售后与取消申请',s.after+s.cancelReq,can('aftersale.handle')||can('order.cancel')],['settle','💸','结算中心',s.toSettle,can('settle.handle')],
+    ['withdraws','🏧','提现审核',s.withdraws,can('finance.withdraw')],['deposits','🛡️','保证金审核',s.deposits,can('finance.deposit')],['rel','🔗','用户关系',0,can('relation.edit')],
+    ['staffOrder','📝','代客录单',0,can('order.create')],['content','📢','公告与活动',0,can('content.notice')],['settings','⚙️','系统设置',0,can('settings.edit')],
+    ['oplog','📜','操作日志',0,can('log.view')],['staffs','🧑‍💼','客服账号与权限',0,can('staff.manage')],['notices','🔔','消息通知',Api.notices.unread(me),true]].filter(function(x){return x[4];});
+}
+function sideNavHtml(r,t,top){
+  var page=top&&top.page, items=tabsFor().map(function(x){
+    var on=!page&&x[0]===t, n=tabBadge(x[0]);
+    return '<button class="nav-item'+(on?' on':'')+'" data-act="tab" data-tab="'+x[0]+'"><span class="e">'+x[1]+'</span>'+x[2]+(n?'<i class="dot">'+n+'</i>':'')+'</button>';
+  }).join('');
+  var extra='';
+  if(r==='staff'){
+    extra='<div class="nav-lab">管理</div>'+staffMoreItems().map(function(x){
+      return '<button class="nav-item'+(page===x[0]?' on':'')+'" data-act="go" data-page="'+x[0]+'"><span class="e">'+x[1]+'</span>'+x[2]+(x[3]?'<i class="dot">'+x[3]+'</i>':'')+'</button>';
+    }).join('');
+  }
+  return '<aside class="nav-side"><div class="nav-brand"><div class="lg">洲</div><div><b>'+APP_NAME+'</b><small>'+VER+(r==='staff'?' · 管理端':'')+'</small></div></div><div class="nav-scroll">'+items+extra+'</div>'+
+    '<div class="nav-foot"><div class="who">'+av(me,32)+'<div class="mid"><div class="b ell sm">'+esc(me.name)+'</div><div class="xs mut">'+(r==='staff'?(Api.isSuper(me)?'超级管理员':'客服'):(me.online?'接单中':'休息中'))+'</div></div></div>'+
+    (r==='user'?'<button class="btn p blk" style="margin-top:8px" data-act="go" data-page="newOrder">＋ 发布订单</button>':'')+
+    '<button class="btn ghost blk" style="margin-top:6px" data-act="logout">退出登录</button></div></aside>';
 }
 function tabBadge(t){
   if(role()==='user'){
@@ -1050,7 +1243,7 @@ VIEWS.user.hall=function(){
     '<div class="card"><div class="row nw"><div class="mid"><div class="b">接单状态：'+(me.online?'<span class="green">接单中</span>':'<span class="mut">休息中</span>')+'</div><div class="xs mut">在手 '+Api.activeCount(me.id)+'/'+s.maxc+' · 费率档 '+tier.cur.name+'（平台服务费 '+tier.cur.rate+'%）</div></div>'+sw('online',me.online)+'</div></div>'+
     (mineAssigned.length?'<h2>指定给我的 <span class="badge b-amb">'+mineAssigned.length+'</span></h2>'+mineAssigned.map(function(o){return orderCard(o,{side:'take'});}).join(''):'')+
     '<h2>可抢订单 <span class="tag">'+list.length+'</span></h2>'+chips('htype',[['all','全部']].concat(s.types.map(function(t){return [t.name,t.name];})),'all')+
-    (list.length?list.map(function(o){return orderCard(o,{grab:1,side:'take'});}).join(''):empty('🎯','暂时没有可抢的订单'));
+    (list.length?'<div class="card-grid">'+list.map(function(o){return orderCard(o,{grab:1,side:'take'});}).join('')+'</div>':empty('🎯','暂时没有可抢的订单'));
 };
 VIEWS.user.orders=function(){
   var side=fv('oside','post'), g=fv('og','all'), all=Api.orders.mine(me,side);
@@ -1061,7 +1254,7 @@ VIEWS.user.orders=function(){
     search('oq','搜索玩家ID / 订单号','<button class="btn" data-act="ofilter" style="height:38px;flex:none">筛选'+((fv('otype','all')!=='all'||fv('osort','new')!=='new')?' ·':'')+'</button>')+
     '<div class="row nw" style="margin:-2px 2px 10px"><span class="sm mid">接取播报 <span class="xs mut">有人接取我的订单时顶部提醒</span></span>'+sw('broadcast',me.broadcast)+'</div>'+
     '<div class="ow"><div class="side">'+GROUPS.map(function(x){ var n=base.filter(function(o){return Api.orders.inGroup(o,x[0]);}).length; return '<button class="'+(x[0]===g?'on':'')+'" data-act="chip" data-k="og" data-v="'+x[0]+'">'+x[1]+'<em>'+n+'</em></button>'; }).join('')+'</div>'+
-    '<div class="list">'+(list.length?list.map(function(o){return orderCard(o,{side:side});}).join(''):empty('📭',side==='post'?'暂无派单记录':'暂无接单记录',side==='post'?'<button class="btn p s" style="margin-top:10px" data-act="go" data-page="newOrder">去发单</button>':'<button class="btn s" style="margin-top:10px" data-act="tab" data-tab="hall">去大厅接单</button>'))+'</div></div>'+
+    '<div class="list">'+(list.length?orderList(list,null,{side:side}):empty('📭',side==='post'?'暂无派单记录':'暂无接单记录',side==='post'?'<button class="btn p s" style="margin-top:10px" data-act="go" data-page="newOrder">去发单</button>':'<button class="btn s" style="margin-top:10px" data-act="tab" data-tab="hall">去大厅接单</button>'))+'</div></div>'+
     '<button class="fab" data-act="go" data-page="newOrder" aria-label="发单">＋<small>发单</small></button>';
 };
 VIEWS.user.msg=function(){
@@ -1089,7 +1282,7 @@ VIEWS.user.team=function(){
   return '<div class="row nw" style="margin:14px 0 10px"><b style="font-size:16px" class="mid">拼单大厅</b><button class="btn s ghost" data-act="team-refresh">↻ 刷新</button><button class="btn s p" data-act="team-new">＋ 发布拼单</button></div>'+
     '<div class="banner blue"><b>自动作废规则</b><br>· 发布满 '+s.teamTTL+' 小时无人申请，自动作废<br>· 首位用户申请后改为 '+s.teamAfterApply+' 小时倒计时，发布人未点「拼单成功」则自动作废<br>· 发布和申请双方保证金均需达到 '+money(s.depositMin)+'（你当前 '+money(me.deposit)+'）</div>'+
     seg('ttab',[['open','正在拼单'],['mine','我的发布'],['applied','我的申请']],'open')+
-    (list.length?list.map(teamCard).join(''):empty('👥',tab==='open'?'暂无正在进行的拼单':tab==='mine'?'你还没有发布过拼单':'你还没有申请过拼单'));
+    (list.length?'<div class="card-grid">'+list.map(teamCard).join('')+'</div>':empty('👥',tab==='open'?'暂无正在进行的拼单':tab==='mine'?'你还没有发布过拼单':'你还没有申请过拼单'));
 };
 VIEWS.user.other=function(){
   var F=[['find','🔍','找接单人','看资料后指定下单'],['rels','🔗','我的关系','专属 / 收藏 / 黑名单'],['wallet','💳','钱包','余额与账单'],['deposit','🛡️','保证金','缴纳与转回'],['rate','📈','我的费率','阶梯与进度'],['act','🎁','活动中心','奖励、榜单、进度'],
@@ -1105,9 +1298,9 @@ VIEWS.user.me=function(){
     '<button class="ib" data-act="go" data-page="profile" aria-label="编辑">✏️</button><button class="ib" data-act="tab" data-tab="msg" aria-label="通知">🔔</button><button class="ib" data-act="go" data-page="settings2" aria-label="设置">⚙️</button></div>'+
     '<div class="row" style="margin-top:10px;gap:6px"><span class="badge '+(me.phoneBound?'b-green':'b-red')+'">手机号 '+(me.phoneBound?'已绑定':'未绑定')+'</span><span class="badge '+(rs==='ok'?'b-green':rs==='pending'?'b-amb':'b-red')+'">实人 '+({ok:'已认证',pending:'审核中',expired:'已逾期',none:'未认证'}[rs])+'</span><span class="badge '+(me.contract==='signed'?'b-green':'b-gray')+'">接单合同 '+(me.contract==='signed'?'已签':'未签')+'</span><span class="badge b-acc">'+Api.tierOf(me).cur.name+'</span></div></div>'+
     (ad?'<div class="ad" data-act="go" data-page="act"><b>🎉 '+esc(ad.title)+'</b><p>'+esc(ad.desc)+'</p></div>':'')+
-    (todo.length?'<h2>待处理 <span class="badge b-amb">'+todo.length+'</span></h2><div class="pend">'+todo.map(function(x){return '<div class="li" data-act="todo" data-v="'+x[0]+'"><div class="mid"><div class="t">'+esc(x[1])+'</div><div class="s">'+esc(x[2])+'</div></div><span class="btn s">去处理</span></div>';}).join('')+'</div>':'<div class="banner green" style="margin-top:10px">✅ 认证、合同、保证金均已完成，可以正常接单。</div>')+
+    '<div class="desk-split"><div>'+(todo.length?'<h2>待处理 <span class="badge b-amb">'+todo.length+'</span></h2><div class="pend">'+todo.map(function(x){return '<div class="li" data-act="todo" data-v="'+x[0]+'"><div class="mid"><div class="t">'+esc(x[1])+'</div><div class="s">'+esc(x[2])+'</div></div><span class="btn s">去处理</span></div>';}).join('')+'</div>':'<div class="banner green" style="margin-top:10px">✅ 认证、合同、保证金均已完成，可以正常接单。</div>')+
     '<h2>常用操作</h2><div class="card"><div class="grid4">'+[['wallet','💳','钱包',money(me.balance)],['deposit','🛡️','保证金',money2(me.deposit)],['rate','📈','我的费率',Api.tierOf(me).cur.rate+'%'],['contact','☎️','联系客服','']].map(function(x){return '<button data-act="'+(x[0]==='contact'?'contact':'go')+'" data-page="'+x[0]+'"><div class="ic">'+x[1]+'</div>'+x[2]+(x[3]?'<div class="xs mut">'+x[3]+'</div>':'')+'</button>';}).join('')+'</div></div>'+
-    '<h2>订单概览</h2><div class="card"><div class="stats"><div class="stat"><div class="n">'+money(st.postAmt)+'</div><div class="l">派单总量（'+st.postN+' 单）</div></div><div class="stat"><div class="n">'+money(st.takeAmt)+'</div><div class="l">接单总量（'+st.takeN+' 单）</div></div></div>'+
+    '</div><div><h2>订单概览</h2><div class="card"><div class="stats"><div class="stat"><div class="n">'+money(st.postAmt)+'</div><div class="l">派单总量（'+st.postN+' 单）</div></div><div class="stat"><div class="n">'+money(st.takeAmt)+'</div><div class="l">接单总量（'+st.takeN+' 单）</div></div></div>'+
       '<div class="stats c3" style="margin-top:8px">'+[['派单完成',st.postDone,'post','done'],['派单中',st.posting,'post','doing'],['接单完成',st.takeDone,'take','done'],['接单中',st.taking,'take','doing'],['售后中',st.after,'post','aftersale'],['好评 / 差评',st.good+' / '+st.bad,'take','all']].map(function(x){return '<div class="stat" data-act="jump" data-side="'+x[2]+'" data-g="'+x[3]+'" style="cursor:pointer"><div class="n">'+x[1]+'</div><div class="l">'+x[0]+'</div></div>';}).join('')+'</div></div>'+
     '<h2>我的保证金</h2><div class="card"><div class="row nw"><div class="mid"><div class="xs mut">保证金余额</div><div style="font-size:22px;font-weight:700">'+money2(me.deposit)+'</div><div class="xs mut">接单 / 拼单门槛 '+money(s.depositMin)+'</div></div><button class="btn s p" data-act="dep-pay">缴纳保证金</button><button class="btn s" data-act="dep-back">转回余额</button></div></div>'+
     '<h2>资料与认证材料</h2><div class="card"><h3>段位 / 战绩截图</h3>'+gallery(me.rankFiles,{up:'rank',upText:'上传段位',del:true})+'<h3 style="margin-top:12px">实人 / 资质材料 '+realTag(me)+'</h3>'+gallery(me.certFiles,{up:'cert',upText:'上传材料',del:true})+'</div>'+
@@ -1116,7 +1309,7 @@ VIEWS.user.me=function(){
       '<div class="li"><div class="ic">🔕</div><div class="mid"><div class="t">免打扰</div><div class="s">开启后屏蔽顶部订单消息通知</div></div>'+sw('dnd',me.dnd)+'</div>'+
       tool('contract','📝','合同签署',me.contract==='signed'?'接单合同已签署':'签署后恢复接单')+tool('contract-post','📄','发单合同','当前有效发单 '+Api.postedCount(me)+' 单，前 '+s.freePost+' 单免签')+
       tool('about','ℹ️','关于','')+tool('clear','🧹','清理缓存','')+tool('logout','🚪','退出登录','')+'</div>'+
-    '<div class="foot">'+APP_NAME+' · 演示 v3</div>';
+    '</div></div><div class="foot">'+APP_NAME+' · 演示 '+VER+'</div>';
 };
 function tool(k,ic,t,s){ var act={contact:'contact',about:'about',clear:'clear-cache',logout:'logout'}[k];
   var attr=act?'data-act="'+act+'"':(k==='contract-post'?'data-act="go" data-page="contract" data-id="post"':'data-act="go" data-page="'+k+'"');
@@ -1285,14 +1478,14 @@ VIEWS.staff.users=function(){
     if(f==='online'&&!(u.online&&u.status==='active')) return false; if(f==='real'&&u.real.status!=='pending') return false; if(f==='gate'&&!Api.takeGate(u).length) return false; if(f==='banned'&&u.status!=='banned') return false;
     return match('uq',[u.name,u.phone,u.id]); });
   return '<div style="height:12px"></div>'+search('uq','搜索昵称 / 手机号 / ID')+chips('uf',[['all','全部'],['online','接单中'],['real','实人待审'],['gate','接单未达标'],['banned','已封禁']],'all')+
-    (list.length?list.map(function(u){ var st=Api.users.stats(u); return userLi(u,'发单 '+st.postN+' · 接单 '+st.takeN+' · 余额 '+money(u.balance)+' · 保证金 '+money(u.deposit)+(u.real.status==='pending'?' · 实人待审':'')); }).join(''):empty('👥','没有找到用户'));
+    (list.length?(isWide()?userTable(list):list.map(function(u){ var st=Api.users.stats(u); return userLi(u,'发单 '+st.postN+' · 接单 '+st.takeN+' · 余额 '+money(u.balance)+' · 保证金 '+money(u.deposit)+(u.real.status==='pending'?' · 实人待审':'')); }).join('')):empty('👥','没有找到用户'));
 };
 VIEWS.staff.teams=function(){
   Api.teams.sweep(); var f=fv('tf','open'), list=D().teams.filter(function(x){return f==='all'||x.status===f;}).sort(function(a,b){return b.created-a.created;});
   return '<div style="height:12px"></div>'+chips('tf',[['open','拼单中'],['success','成功'],['expired','已作废'],['closed','已关闭'],['all','全部']],'open')+
-    (list.length?list.map(function(x){ var dl=Api.teams.deadline(x); return '<div class="card tm"><div class="row nw"><span class="xs mut mid">'+x.no+' · 发布人 '+esc(Api.name(x.by))+'</span><span class="badge '+(x.status==='open'?'b-blue':x.status==='success'?'b-green':'b-gray')+'">'+{open:'拼单中',success:'拼单成功',expired:'已作废',closed:'已关闭'}[x.status]+'</span></div><div class="b" style="margin-top:6px">'+esc(x.title)+'</div><div class="sm mut">'+esc(x.desc)+'</div>'+
+    (list.length?'<div class="card-grid">'+list.map(function(x){ var dl=Api.teams.deadline(x); return '<div class="card tm"><div class="row nw"><span class="xs mut mid">'+x.no+' · 发布人 '+esc(Api.name(x.by))+'</span><span class="badge '+(x.status==='open'?'b-blue':x.status==='success'?'b-green':'b-gray')+'">'+{open:'拼单中',success:'拼单成功',expired:'已作废',closed:'已关闭'}[x.status]+'</span></div><div class="b" style="margin-top:6px">'+esc(x.title)+'</div><div class="sm mut">'+esc(x.desc)+'</div>'+
       '<div class="xs mut" style="margin-top:6px">申请人：'+(x.apps.length?x.apps.map(function(p){return esc(Api.name(p.uid));}).join('、'):'无')+(x.status==='open'?' · 作废倒计时 <span class="cd" data-cd="'+dl+'">'+hms(dl-Date.now())+'</span>':'')+'</div>'+
-      (x.status==='open'?'<div class="btns"><button class="btn s d" data-act="team-close" data-id="'+x.id+'">关闭拼单</button></div>':'')+'</div>'; }).join(''):empty('🤝','暂无拼单'));
+      (x.status==='open'?'<div class="btns"><button class="btn s d" data-act="team-close" data-id="'+x.id+'">关闭拼单</button></div>':'')+'</div>'; }).join('')+'</div>':empty('🤝','暂无拼单'));
 };
 VIEWS.staff.more=function(){
   var s=Api.stats();
@@ -1634,7 +1827,7 @@ document.addEventListener('change',safe(onChange));
 document.addEventListener('submit',safe(onSubmit));
 document.addEventListener('compositionstart',function(e){ if(e.target.getAttribute&&e.target.getAttribute('data-q')) ui.composing=true; });
 document.addEventListener('compositionend',function(e){ var q=e.target.getAttribute&&e.target.getAttribute('data-q'); if(q){ ui.composing=false; ui.q[q]=e.target.value; ui.focus={k:q,pos:e.target.value.length}; render(); } });
-window.addEventListener('resize',function(){ afterRender(); });
+window.addEventListener('resize',function(){ if(me&&ui.bp&&ui.bp!==bp()) render(); else afterRender(); });
 /* 拼单倒计时 */
 setInterval(function(){ var els=$$('[data-cd]'); if(!els.length) return; var expired=false; els.forEach(function(x){ var ms=+x.getAttribute('data-cd')-Date.now(); if(ms<=0) expired=true; x.textContent=hms(ms); }); if(expired&&!$('#modal .sheet')){ Api.teams.sweep(); render(); } },1000);
 window.__demo={Store:Store,Api:Api,ui:ui,render:render};

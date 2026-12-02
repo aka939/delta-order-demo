@@ -11,7 +11,7 @@ html=f'''<!DOCTYPE html>
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>洲行接单台 · 演示 v3</title>
+<title>洲行接单台 · 演示 v3.1</title>
 <style>
 {css}
 </style>
